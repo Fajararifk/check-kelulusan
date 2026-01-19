@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pengumuman Kelulusan</title>
+
+<style>
+/* ========== RESET & ROOT ========== */
+*{margin:0;padding:0;box-sizing:border-box;font-family:"Segoe UI",system-ui}
+:root{
+  --primary:#22d3ee;
+  --secondary:#ec4899;
+  --success:#22c55e;
+  --danger:#ef4444;
+  --warning:#f59e0b;
+  --dark:#0f172a;
+  --muted:#64748b;
+}
+
+/* ========== BODY ========== */
+body{
+  min-height:100vh;
+  background:linear-gradient(135deg,#a5f3fc,#fbcfe8);
+  overflow-x:hidden;
+}
+
+/* ========== SPA SECTION ========== */
+section{
+  display:none;
+  min-height:100vh;
+  padding:24px;
+}
+section.active{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  animation:sectionIn .6s cubic-bezier(.4,0,.2,1);
+}
+@keyframes sectionIn{
+  from{opacity:0;transform:translateY(40px) scale(.98)}
+  to{opacity:1;transform:none}
+}
+
+/* ========== CARD ========== */
+.container{
+  width:100%;
+  max-width:560px;
+  background:#fff;
+  border-radius:28px;
+  padding:32px;
+  text-align:center;
+  box-shadow:0 30px 60px rgba(0,0,0,.15);
+}
+
+/* ========== TEXT ========== */
+h1{margin-bottom:12px;color:var(--dark)}
+p{color:var(--muted);margin-bottom:18px}
+
+/* ========== INPUT & BUTTON ========== */
+input{
+  width:100%;
+  padding:14px;
+  border-radius:14px;
+  border:2px solid #e5e7eb;
+  margin-bottom:16px;
+  text-align:center;
+  font-size:1rem;
+}
+input:focus{outline:none;border-color:var(--primary)}
+
+button{
+  width:100%;
+  padding:14px;
+  border:none;
+  border-radius:16px;
+  font-weight:700;
+  cursor:pointer;
+  margin-top:10px;
+  color:#fff;
+  background:linear-gradient(135deg,var(--primary),var(--secondary));
+  transition:.25s;
+}
+button:hover{transform:scale(1.04)}
+
+.btn-success{background:var(--success)}
+.btn-danger{background:var(--danger)}
+.btn-secondary{background:#64748b}
+.btn-warning{background:var(--warning)}
+
+/* ========== ADMIN ICON ========== */
+#adminIcon{
+  position:fixed;
+  top:16px;
+  right:16px;
+  width:44px;
+  height:44px;
+  border-radius:50%;
+  background:#fff;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  font-size:20px;
+  z-index:999;
+}
+
+/* ========== TABLE ========== */
+table{
+  width:100%;
+  margin-top:20px;
+  border-collapse:collapse;
+  font-size:.85rem;
+}
+th,td{
+  padding:10px;
+  border-bottom:1px solid #e5e7eb;
+}
+th{background:#f1f5f9}
+tr.lulus{background:#ecfdf5}
+tr.tidak{background:#fff7ed}
+
+/* ========== LOADING ========== */
+.progress{
+  height:12px;
+  background:#e5e7eb;
+  border-radius:10px;
+  overflow:hidden;
+}
+.progress span{
+  display:block;
+  height:100%;
+  width:0%;
+  background:linear-gradient(135deg,var(--primary),var(--secondary));
+  animation:load 10s linear forwards;
+}
+@keyframes load{to{width:100%}}
+
+.fadeText{
+  animation:fadeText 2s infinite;
+}
+@keyframes fadeText{
+  0%,100%{opacity:1}
+  50%{opacity:.4}
+}
+
+/* ========== RESULT ========== */
+.result-box{
+  animation:pop .8s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes pop{
+  from{transform:scale(.7);opacity:0}
+  to{transform:none;opacity:1}
+}
+.lulus-bg{background:linear-gradient(135deg,#86efac,#22c55e);color:#fff}
+.tidak-bg{background:linear-gradient(135deg,#fdba74,#fb7185);color:#fff}
+</style>
+</head>
+
+<body>
+
+<div id="adminIcon" onclick="go('#admin')">⚙️</div>
+
+<!-- HOME -->
+<section id="home" class="active">
+  <div class="container">
+    <h1 id="title">PENGUMUMAN KELULUSAN</h1>
+    <p>Masukkan nomor identitas untuk mengetahui hasil kelulusan</p>
+    <button onclick="go('#check')">Cek Kelulusan</button>
+  </div>
+</section>
+
+<!-- CHECK -->
+<section id="check">
+  <div class="container">
+    <h1>Cek Hasil</h1>
+    <input id="identityInput" placeholder="Nomor Identitas">
+    <button onclick="startCheck()">Cek Hasil</button>
+    <button class="btn-secondary" onclick="go('#home')">Kembali</button>
+  </div>
+</section>
+
+<!-- LOADING -->
+<section id="loading">
+  <div class="container">
+    <h1>Memproses...</h1>
+    <p id="loadingText" class="fadeText">Memverifikasi data kelulusan</p>
+    <div class="progress"><span></span></div>
+  </div>
+</section>
+
+<!-- RESULT -->
+<section id="result">
+  <div class="container result-box" id="resultBox">
+    <h1 id="resultText"></h1>
+    <p id="resultName"></p>
+    <button class="btn-secondary" onclick="go('#home')">Kembali</button>
+  </div>
+</section>
+
+<!-- ADMIN -->
+<section id="admin">
+  <div class="container">
+    <h1>Admin Panel</h1>
+    <input id="titleInput" placeholder="Judul Landing Page">
+    <input id="csvInput" type="file" accept=".csv" onchange="loadCSV(event)">
+    <button class="btn-success" onclick="downloadTemplate()">⬇️ Download Template CSV</button>
+    <button onclick="saveData()">Simpan</button>
+    <button class="btn-danger" onclick="resetData()">Reset Data</button>
+    <button class="btn-secondary" onclick="go('#home')">Kembali</button>
+    <table id="previewTable"></table>
+  </div>
+</section>
+
+<script>
+const sections=document.querySelectorAll("section");
+let csvData=[];
+
+function go(hash){
+  location.hash=hash;
+  render();
+}
+function render(){
+  sections.forEach(s=>s.classList.remove("active"));
+  const id=location.hash.replace("#","")||"home";
+  document.getElementById(id).classList.add("active");
+  title.innerText=localStorage.getItem("title")||"PENGUMUMAN KELULUSAN";
+}
+window.addEventListener("hashchange",render);
+render();
+
+/* ========== CSV NORMALIZATION (CRITICAL FIX) ========== */
+function normalize(text){
+  return text
+    .replace(/\uFEFF/g,"")   // remove BOM
+    .trim()
+    .toUpperCase();
+}
+
+function loadCSV(e){
+  const file=e.target.files[0];
+  if(!file)return;
+
+  const reader=new FileReader();
+  reader.onload=()=>{
+    csvData=[];
+    reader.result.split(/\r?\n/).forEach(line=>{
+      if(!line.trim())return;
+      const parts=line.split(";");
+      if(parts.length<3)return;
+
+      const name=parts[0].trim();
+      const id=parts[1].trim();
+      const status=normalize(parts[2]);
+
+      if(status!=="LULUS" && status!=="TIDAK LULUS"){
+        alert("Status tidak valid: "+parts[2]);
+        return;
+      }
+      csvData.push({name,id,status});
+    });
+    renderTable();
+  };
+  reader.readAsText(file);
+}
+
+function renderTable(){
+  let html="<tr><th>Nama</th><th>ID</th><th>Status</th></tr>";
+  csvData.forEach(d=>{
+    html+=`<tr class="${d.status==="LULUS"?"lulus":"tidak"}">
+      <td>${d.name}</td><td>${d.id}</td><td>${d.status}</td></tr>`;
+  });
+  previewTable.innerHTML=html;
+}
+
+function saveData(){
+  if(csvData.length===0){
+    alert("CSV belum diupload atau tidak valid");
+    return;
+  }
+  localStorage.setItem("data",JSON.stringify(csvData));
+  localStorage.setItem("title",titleInput.value||"PENGUMUMAN KELULUSAN");
+  alert("Data valid dan berhasil disimpan");
+}
+
+function resetData(){
+  if(!confirm("Reset semua data?"))return;
+  localStorage.clear();
+  csvData=[];
+  previewTable.innerHTML="";
+  csvInput.value="";
+  titleInput.value="";
+}
+
+/* ========== CHECK FLOW ========== */
+function startCheck(){
+  if(!identityInput.value)return;
+  go("#loading");
+  setTimeout(showResult,10000);
+}
+
+function showResult(){
+  const data=JSON.parse(localStorage.getItem("data")||"[]");
+  const found=data.find(d=>d.id===identityInput.value.trim());
+  go("#result");
+
+  if(!found){
+    resultBox.className="container result-box tidak-bg";
+    resultText.innerText="DATA TIDAK DITEMUKAN";
+    resultName.innerText="";
+    return;
+  }
+
+  const pass=found.status==="LULUS";
+  resultBox.className="container result-box "+(pass?"lulus-bg":"tidak-bg");
+  resultText.innerText=pass?"🎉 SELAMAT, ANDA LULUS":"😢 MOHON MAAF, ANDA BELUM LULUS";
+  resultName.innerText=found.name;
+}
+
+function downloadTemplate(){
+  const content=`Budi Santoso;123456789;LULUS
+Siti Aminah;987654321;TIDAK LULUS`;
+  const blob=new Blob([content],{type:"text/csv"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="template_kelulusan.csv";
+  a.click();
+}
+</script>
+
+</body>
+</html>
